@@ -20,3 +20,9 @@ Coins, level, collection and upgrades save in `localStorage`. English UI, landsc
 
 ## Status
 Playable prototype. Design notes and research: `docs/RESOURCES.md`.
+
+## Live
+
+Play: https://harbor-crate-hunt.vercel.app
+
+Roadmap: docs/ROADMAP.md — research first, then build phase by phase. GitHub pushes auto-deploy to Vercel.
