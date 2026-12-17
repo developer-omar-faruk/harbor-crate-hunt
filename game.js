@@ -21,56 +21,56 @@ const RARITY_VALUE = {common:[50,300],rare:[300,900],epic:[900,2500],legendary:[
 
 /* 60 items: 5 categories x 12. [name, rarity, icon] */
 const ITEM_DEFS = [
-  // Nautical
-  ["Wooden Ship Wheel","rare","wheel","nautical"],["Brass Compass","rare","compass","nautical"],
-  ["Sailor Telescope","epic","telescope","nautical"],["Anchor Charm","common","anchor","nautical"],
-  ["Ship Lantern","common","lantern","nautical"],["Captain's Sextant","epic","sextant","nautical"],
-  ["Model Sailboat","rare","boat","nautical"],["Harbor Bell","rare","bell","nautical"],
-  ["Golden Anchor","legendary","anchor","nautical"],["Pirate Flag","common","flag","nautical"],
-  ["Life Ring","common","ring","nautical"],["Admiral's Telescope","legendary","telescope","nautical"],
-  // Treasure
-  ["Gold Trophy","legendary","trophy","treasure"],["Jeweled Crown","legendary","crown","treasure"],
-  ["Ruby Necklace","epic","gem","treasure"],["Emerald Ring","epic","ring","treasure"],
-  ["Bag of Gold Coins","epic","coins","treasure"],["Pearl Strand","rare","pearl","treasure"],
-  ["Silver Goblet","rare","goblet","treasure"],["Sapphire Brooch","epic","gem","treasure"],
-  ["Diamond Tiara","legendary","crown","treasure"],["Bronze Medal","common","medal","treasure"],
-  ["Crystal Orb","rare","orb","treasure"],["Treasure Chest Key","rare","key","treasure"],
-  // Vintage
-  ["Vintage Guitar","epic","guitar","vintage"],["Old Radio","rare","radio","vintage"],
-  ["Film Camera","rare","camera","vintage"],["Pocket Watch","epic","watch","vintage"],
-  ["Typewriter","rare","typewriter","vintage"],["Gramophone","epic","gramophone","vintage"],
-  ["Antique Telephone","rare","phone","vintage"],["Brass Telescope Lamp","common","lantern","vintage"],
-  ["Vinyl Record Player","rare","record","vintage"],["Old Movie Projector","epic","projector","vintage"],
-  ["Collector Coin Album","common","coins","vintage"],["Golden Pocket Watch","legendary","watch","vintage"],
-  // Cargo
-  ["Power Drill","common","drill","cargo"],["Tool Chest","rare","toolbox","cargo"],
-  ["Boat Engine Part","epic","gear","cargo"],["Cargo Crane Hook","common","hook","cargo"],
-  ["Industrial Gear","common","gear","cargo"],["Welding Kit","rare","toolbox","cargo"],
-  ["Solar Panel","epic","panel","cargo"],["Generator","epic","generator","cargo"],
-  ["Diving Helmet","epic","helmet","cargo"],["Fishing Net Set","common","net","cargo"],
-  ["Water Pump","rare","pump","cargo"],["Golden Propeller","legendary","propeller","cargo"],
-  // Quirky
-  ["Treasure Map","epic","map","quirky"],["Ship in a Bottle","rare","bottle","quirky"],
-  ["Message in a Bottle","common","bottle","quirky"],["Lucky Horseshoe","common","horseshoe","quirky"],
-  ["Crystal Skull","legendary","skull","quirky"],["Magic Eight Ball","common","orb","quirky"],
-  ["Pirate Cutlass","epic","sword","quirky"],["Golden Parrot Statue","legendary","parrot","quirky"],
-  ["Old Diving Boots","common","boot","quirky"],["Seagull Plush","common","bird","quirky"],
-  ["Mermaid Statue","epic","statue","quirky"],["Kraken Figurine","rare","octopus","quirky"]
+  // Vehicles
+  ["Sports Car","legendary","car","vehicles"],["Luxury SUV","legendary","car","vehicles"],
+  ["Electric Scooter","rare","motorcycle","vehicles"],["Sport Motorcycle","epic","motorcycle","vehicles"],
+  ["City Bicycle","common","motorcycle","vehicles"],["Pickup Truck","epic","car","vehicles"],
+  ["Convertible Car","legendary","car","vehicles"],["Mini Van","rare","car","vehicles"],
+  ["Electric Bike","rare","motorcycle","vehicles"],["Race Kart","epic","car","vehicles"],
+  ["Delivery Scooter","common","motorcycle","vehicles"],["Classic Car","legendary","car","vehicles"],
+  // Computers
+  ["Gaming Laptop","legendary","laptop","computers"],["Ultrabook Laptop","epic","laptop","computers"],
+  ["Gaming PC","legendary","tv","computers"],["Tablet Pro","epic","tablet","computers"],
+  ["Budget Tablet","common","tablet","computers"],["Mini PC","rare","laptop","computers"],
+  ["Curved Monitor","epic","tv","computers"],["Mechanical Keyboard","common","laptop","computers"],
+  ["Graphics Card","epic","gear","computers"],["SSD Drive","rare","phone","computers"],
+  ["Workstation PC","legendary","tv","computers"],["Chromebook","common","laptop","computers"],
+  // Phones & Wearables
+  ["Flagship Smartphone","legendary","phone","phones"],["Foldable Phone","legendary","phone","phones"],
+  ["Smart Watch Ultra","epic","watch","phones"],["Smart Watch","rare","watch","phones"],
+  ["Budget Smartphone","common","phone","phones"],["Fitness Band","common","watch","phones"],
+  ["Wireless Earbuds","rare","headphones","phones"],["Smart Glasses","epic","watch","phones"],
+  ["5G Smartphone","epic","phone","phones"],["Kids Smart Watch","common","watch","phones"],
+  ["VR Headset","legendary","headphones","phones"],["Power Bank","common","phone","phones"],
+  // Audio & TV
+  ["Noise-Cancel Headphones","epic","headphones","audio"],["Studio Headphones","legendary","headphones","audio"],
+  ["Bluetooth Speaker","rare","speaker","audio"],["Party Speaker","epic","speaker","audio"],
+  ["4K Smart TV","legendary","tv","audio"],["OLED TV","legendary","tv","audio"],
+  ["Soundbar","rare","speaker","audio"],["Home Theater","epic","speaker","audio"],
+  ["Portable Speaker","common","speaker","audio"],["Wired Headphones","common","headphones","audio"],
+  ["Projector","epic","tv","audio"],["Radio Speaker","common","speaker","audio"],
+  // Cameras & Gaming
+  ["Mirrorless Camera","legendary","camera","cameras"],["Action Camera","epic","camera","cameras"],
+  ["Camera Drone","legendary","drone","cameras"],["Mini Drone","rare","drone","cameras"],
+  ["Game Console","legendary","console","cameras"],["Handheld Console","epic","console","cameras"],
+  ["Pro Controller","rare","console","cameras"],["Instant Camera","common","camera","cameras"],
+  ["Camera Lens","epic","camera","cameras"],["Racing Drone","epic","drone","cameras"],
+  ["Webcam","common","camera","cameras"],["Retro Console","rare","console","cameras"]
 ];
 const ITEMS = ITEM_DEFS.map((d,i)=>({id:i,name:d[0],rarity:d[1],icon:d[2],cat:d[3]}));
-const CATEGORIES = {nautical:"Nautical",treasure:"Treasure",vintage:"Vintage",cargo:"Cargo",quirky:"Quirky"};
+const CATEGORIES = {vehicles:"Vehicles",computers:"Computers",phones:"Phones & Wearables",audio:"Audio & TV",cameras:"Cameras & Gaming"};
 
 const ROOMS = [
-  {id:"dockside",name:"Dockside",icon:"<span data-fa=anchor></span>",type:"Classic Auction",entry:100,unlock:1,
+  {id:"dockside",name:"Dock Room",icon:"<span data-fa=anchor></span>",type:"Classic Auction",entry:100,unlock:1,
    rivals:3,fakeRate:.10,mult:1,lootScale:.20,steps:[50,100,250],goingMs:2000,inspectSec:25,
    haul:"300 – 900",desc:"Friendly dock, gentle rivals. Learn the ropes."},
-  {id:"fishmarket",name:"Fish Market",icon:"<span data-fa=water></span>",type:"Timed Rush",entry:500,unlock:2,
+  {id:"fishmarket",name:"Harbor Room",icon:"<span data-fa=water></span>",type:"Timed Rush",entry:500,unlock:2,
    rivals:4,fakeRate:.16,mult:2.2,lootScale:.30,steps:[100,250,500],goingMs:1400,inspectSec:22,
    haul:"1,200 – 3,500",desc:"Fast countdown. Hesitate and you lose."},
-  {id:"cargoyard",name:"Cargo Yard",icon:"<span data-fa=box-open></span>",type:"Blind Crate",entry:2000,unlock:4,
+  {id:"cargoyard",name:"Cargo Room",icon:"<span data-fa=box-open></span>",type:"Blind Crate",entry:2000,unlock:4,
    rivals:4,fakeRate:.24,mult:4.5,lootScale:.41,steps:[250,500,1000],goingMs:1800,inspectSec:20,blind:true,
    haul:"4,000 – 12,000",desc:"Fewer clues, sharper rivals, richer crates."},
-  {id:"vault",name:"Captain's Vault",icon:"<span data-fa=crown></span>",type:"High Roller",entry:10000,unlock:7,
+  {id:"vault",name:"Captain Room",icon:"<span data-fa=crown></span>",type:"High Roller",entry:10000,unlock:7,
    rivals:5,fakeRate:.32,mult:10,lootScale:.58,steps:[500,1000,2500],goingMs:2000,inspectSec:20,
    haul:"20,000 – 60,000",desc:"The Rook himself bids here. Legends only."}
 ];
@@ -87,8 +87,8 @@ const RIVALS = [
    capFactor:.62, pace:.55, bluff:0, specialist:null, sniper:false,
    taunt:"Not a coin more…"},
   {id:"zara", name:"ZARA", title:"Sharp Eye", portrait:3, color:"#8b3dff",
-   capFactor:.8, pace:.85, bluff:0, specialist:["treasure","quirky"], sniper:false,
-   taunt:"I know treasure when I smell it."},
+   capFactor:.8, pace:.85, bluff:0, specialist:["vehicles","computers"], sniper:false,
+   taunt:"I know electronics when I see them."},
   {id:"rook", name:"CAPTAIN ROOK", title:"Harbor Veteran", portrait:4, color:"#f06a00",
    capFactor:1.02, pace:.7, bluff:.15, specialist:null, sniper:true,
    taunt:"I always bid last."}
@@ -113,7 +113,7 @@ const BADGES = [
   {id:"set-complete",icon:"<span data-fa=star></span>",name:"Set Master",desc:"Complete a category set"},
   {id:"repair-pro",icon:"<span data-fa=hammer></span>",name:"Repair Pro",desc:"Repair 5 items"},
   {id:"streak-3",icon:"<span data-fa=star></span>",name:"On Fire",desc:"Win 3 crates in a row"},
-  {id:"vault",icon:"⚷",name:"Vault Raider",desc:"Win a Captain's Vault crate"},
+  {id:"vault",icon:"⚷",name:"Vault Raider",desc:"Win a Captain Room crate"},
   {id:"level-5",icon:"✪",name:"Seasoned Captain",desc:"Reach level 5"},
   {id:"legendary",icon:"<span data-fa=diamond></span>",name:"Legend Hunter",desc:"Collect a Legendary item"}
 ];
@@ -122,10 +122,10 @@ const EMOJI_AVATARS = ["🦜","<span data-fa=anchor></span>","🦀","🐙","🦈
 const CRATE_HINTS = [
   ["Heavy seal, fresh paint","Something solid inside — or just well packed."],
   ["Rattles when nudged","Loose items. Could be treasure, could be junk."],
-  ["Smells of cedar and salt","Old cargo. Old cargo hides old gold."],
+  ["Factory-sealed boxes inside","Fresh import stock. Sealed means valuable."],
   ["Gold wax stamp","A merchant paid extra to seal this one."],
   ["Scuffed corners, dock dust","Travelled far. Far-travelled crates surprise."],
-  ["Faint ticking sound","A clock? A watch? Or a very patient crab."],
+  ["Faint beeping sound","A device is still powered on inside."],
   ["Glitter in the wood grain","Something shiny leaked a little sparkle."],
   ["Extra rope, double knots","Whoever packed it did not want it opened."],
   ["Waterline stain at the base","It took a swim once. Contents may be damaged."],
@@ -137,9 +137,9 @@ const CLUE_POOL = {
   metal:["Metallic clink inside","Metal objects shifting","<span data-fa=music></span> SOUND"],
   shine:["Something glints in the dark","A polished or jeweled surface","<span data-fa=wand-magic-sparkles></span> SHINE"],
   hollow:["Hollow knock","Empty space — or a fake's trick","<span data-fa=music></span> SOUND"],
-  rich:["Rich cedar-and-gold smell","Expensive packing","<span data-fa=heart></span> SMELL"],
+  rich:["New-electronics smell","Expensive packing","<span data-fa=heart></span> SMELL"],
   junk:["Dusty, musty smell","Probably old junk","<span data-fa=heart></span> SMELL"],
-  tick:["Faint ticking","Clockwork inside","<span data-fa=music></span> SOUND"]
+  tick:["Faint beeping","A powered device inside","<span data-fa=music></span> SOUND"]
 };
 
 /* ---------------- utils ---------------- */
@@ -155,7 +155,7 @@ function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=
 const todayStr = ()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();};
 
 /* ---------------- state ---------------- */
-const SAVE_KEY = "harbor-crate-hunt-v2";
+const SAVE_KEY = "harbor-crate-hunt-v3"; // v3: electronics items, old collection reset
 function defaultState(){
   return {
     v:2, coins:5000, level:1, xp:0,
@@ -363,21 +363,14 @@ function itemIcon(item, size){
     'style="filter:drop-shadow(0 4px 3px rgba(0,0,0,.28))">'+p+'</svg>';
 }
 /* painted item sheet (4x3): trophy guitar radio crown / compass wheel telescope map / gem anchor lantern chest */
-const ITEM_ART = {trophy:0,guitar:1,radio:2,crown:3,compass:4,wheel:5,telescope:6,map:7,gem:8,anchor:9,
-  lantern:10,coins:11,sextant:4,boat:7,bell:10,flag:7,ring:8,pearl:8,goblet:0,medal:0,orb:8,key:11,
-  camera:2,watch:4,typewriter:2,gramophone:2,phone:2,record:2,projector:2,drill:9,toolbox:11,gear:5,
-  hook:9,panel:6,generator:10,helmet:10,net:7,pump:10,propeller:5,horseshoe:9,skull:8,parrot:8,
-  boot:9,bird:8,statue:0,octopus:8,bottle:7,sword:9};
-function itemArtPos(idx){ // zoomed crop: item fills the frame, navy margins trimmed
-  const col=idx%4, row=Math.floor(idx/4);
-  return ((0.175+1.35*col)/4.4*100)+"% "+((0.175+1.35*row)/3.05*100)+"%";
-}
+const ITEM_ART = {car:0,laptop:1,watch:2,headphones:3,phone:4,camera:5,drone:6,console:7,motorcycle:8,tablet:9,speaker:10,tv:11,gear:1,anchor:0};
+function itemArtPos(idx){ const col=idx%4, row=Math.floor(idx/4); return (col*100/3)+"% "+(row*50)+"%"; }
 function itemArt(item){
   const assets = (typeof window!=="undefined" && window.ASSETS) || {};
   const idx = ITEM_ART[item.icon];
   if(assets.items && idx!==undefined){
     const hue = ((item.id*37)%5-2)*7;
-    return '<div class="item-art" style="background-image:url('+assets.items+');background-size:540% 405%;background-position:'+
+    return '<div class="item-art" style="background-image:url('+assets.items+');background-size:400% 300%;background-position:'+
       itemArtPos(idx)+';filter:hue-rotate('+hue+'deg) drop-shadow(0 10px 12px rgba(0,0,0,.45))"></div>';
   }
   return '<div class="item-art" style="display:flex;align-items:center;justify-content:center">'+itemIcon(item,110)+'</div>';
@@ -523,12 +516,12 @@ function paintStaticArt(){
   if(!assets.items) return;
   $$(".mc-art").forEach(el=>{
     el.style.backgroundImage = "url("+assets.items+")";
-    el.style.backgroundSize = "540% 405%";
+    el.style.backgroundSize = "400% 300%";
     el.style.backgroundPosition = itemArtPos(+el.dataset.art||11);
   });
   const lc = $("#logoCrate");
   if(lc){ lc.style.backgroundImage = "url("+assets.items+")";
-    lc.style.backgroundSize = "540% 405%"; lc.style.backgroundPosition = itemArtPos(11); }
+    lc.style.backgroundSize = "400% 300%"; lc.style.backgroundPosition = itemArtPos(11); }
 }
 function renderHome(){
   rollDaily();

@@ -29,7 +29,7 @@ const t = (name, cond) => { cond ? pass++ : (fail++, console.log("FAIL:", name))
 
 // data
 t("60 items", G.ITEMS.length===60);
-t("5 categories x12", ["nautical","treasure","vintage","cargo","quirky"].every(c=>G.ITEMS.filter(i=>i.cat===c).length===12));
+t("5 categories x12", ["vehicles","computers","phones","audio","cameras"].every(c=>G.ITEMS.filter(i=>i.cat===c).length===12));
 t("4 rooms", G.ROOMS.length===4);
 t("5 rivals", G.RIVALS.length===5);
 t("4 upgrades", G.UPGRADES.length===4);
@@ -39,7 +39,7 @@ t("10 badges", G.BADGES.length===10);
 const src = fs.readFileSync(DIR+"index.html","utf8") + fs.readFileSync(DIR+"game.js","utf8");
 const actions = [...new Set([...src.matchAll(/data-action="([a-z-]+)"/g)].map(m=>m[1]))];
 t("all data-actions handled ("+actions.length+")", actions.every(a=>typeof G.ACTIONS[a]==="function"));
-t("save key unchanged", src.includes('"harbor-crate-hunt-v2"'));
+t("save key unchanged", src.includes('"harbor-crate-hunt-v3"'));
 t("no external urls", !/https?:\/\//.test(fs.readFileSync(DIR+"index.html","utf8")+fs.readFileSync(DIR+"styles.css","utf8")));
 
 // crate generation across rooms
@@ -137,9 +137,9 @@ S = G.defaultState(); G.setState(S);
 t("xp curve", G.xpForLevel(1)===400 && G.xpForLevel(5)===1800);
 G.addXp(500);
 t("level up", S.level===2);
-S.collection = G.ITEMS.filter(i=>i.cat==="nautical").map(i=>({uid:"u"+i.id,itemId:i.id,condition:90,value:100,fake:false}));
+S.collection = G.ITEMS.filter(i=>i.cat==="vehicles").map(i=>({uid:"u"+i.id,itemId:i.id,condition:90,value:100,fake:false}));
 const c3=S.coins; G.checkSets();
-t("set bonus +5000", S.coins===c3+5000 && S.setsClaimed.includes("nautical"));
+t("set bonus +5000", S.coins===c3+5000 && S.setsClaimed.includes("vehicles"));
 
 // all-in / custom bid guards
 S = G.defaultState(); S.coins=300; G.setState(S);
