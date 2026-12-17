@@ -1290,9 +1290,26 @@ const ACTIONS = {
 /* ---------------- fit / init ---------------- */
 function fitStage(){
   const stage = $("#stage"); if(!stage) return;
-  const scale = Math.min(window.innerWidth/1280, window.innerHeight/720);
+  /* visualViewport tracks the truly visible area on phones (browser chrome
+     showing/hiding, fullscreen); fall back to innerWidth/innerHeight. */
+  const vv = window.visualViewport;
+  const vw = (vv && vv.width) || window.innerWidth;
+  const vh = (vv && vv.height) || window.innerHeight;
+  /* keep UI clear of notches/home indicator via safe-area insets */
+  let sat=0,sar=0,sab=0,sal=0;
+  try{
+    const cs = getComputedStyle(document.documentElement);
+    sat = parseFloat(cs.getPropertyValue("--sat"))||0;
+    sar = parseFloat(cs.getPropertyValue("--sar"))||0;
+    sab = parseFloat(cs.getPropertyValue("--sab"))||0;
+    sal = parseFloat(cs.getPropertyValue("--sal"))||0;
+  }catch(e){}
+  const availW = Math.max(1, vw-sal-sar), availH = Math.max(1, vh-sat-sab);
+  const scale = Math.min(availW/1280, availH/720);
+  stage.style.left = (sal+availW/2)+"px";
+  stage.style.top = (sat+availH/2)+"px";
   stage.style.transform = "translate(-50%,-50%) scale("+scale+")";
-  document.body.classList.toggle("portrait", window.innerHeight > window.innerWidth);
+  document.body.classList.toggle("portrait", vh > vw);
 }
 function init(){
   load();
@@ -1320,6 +1337,9 @@ function init(){
     if(currentScreen==="repair" && e.key===" "){ e.preventDefault(); hitRepair(); }
   });
   window.addEventListener("resize", fitStage);
+  window.addEventListener("orientationchange", ()=>{ fitStage(); setTimeout(fitStage,120); setTimeout(fitStage,400); });
+  document.addEventListener("fullscreenchange", ()=>{ fitStage(); setTimeout(fitStage,120); });
+  if(window.visualViewport) window.visualViewport.addEventListener("resize", fitStage);
   fitStage();
   renderHome();
   showScreen("home");

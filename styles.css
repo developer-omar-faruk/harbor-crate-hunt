@@ -8,13 +8,21 @@
   --common:#8fa8ba;--rare:#1d9bf0;--epic:#a13dff;--legendary:#ffb400;
   --font:"Baloo 2","Fredoka","Arial Rounded MT Bold","Trebuchet MS","Arial Black",sans-serif;
 }
-html,body{height:100%;overflow:hidden;background:#020d1d;font-family:var(--font);color:#fff}
-#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center;
-  overflow:hidden;background:#0a3a6e;box-shadow:0 24px 80px rgba(0,0,0,.7)}
-.bg{position:absolute;inset:0;background-size:cover;background-position:center;transition:opacity .4s}
+:root{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);
+  --sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}
+html,body{height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;
+  background:linear-gradient(180deg,#1d6fb8,#0a3a6e 55%,#06264f);font-family:var(--font);color:#fff}
+body{position:fixed;inset:0;width:100%;touch-action:none}
+/* Scene art lives on a full-viewport layer so it reaches every edge of any
+   screen (no letterbox bars); the 1280x720 UI stage scales to fit inside
+   the viewport on top of it, so no button/UI is ever cropped. */
+.bg{position:fixed;inset:0;z-index:0;background-size:cover;background-position:center;transition:opacity .4s}
 .bg.dim:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,16,38,.34),rgba(3,16,38,.12) 40%,rgba(3,16,38,.42))}
-#rotateHint{position:absolute;left:0;right:0;bottom:0;z-index:60;display:none;text-align:center;padding:10px;
-  font-weight:900;font-size:17px;background:rgba(4,24,47,.94);color:#ffe27a}
+#stage{position:absolute;left:50%;top:50%;z-index:1;width:1280px;height:720px;transform-origin:center center;
+  overflow:hidden;background:transparent}
+#rotateHint{position:fixed;left:0;right:0;bottom:0;z-index:60;display:none;text-align:center;
+  padding:12px 16px calc(12px + var(--sab));font-weight:900;font-size:17px;
+  background:rgba(4,24,47,.94);color:#ffe27a}
 body.portrait #rotateHint{display:block}
 .hidden{display:none!important}
 .screen{position:absolute;inset:0;opacity:0;pointer-events:none;transform:translateX(40px) scale(.99);
