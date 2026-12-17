@@ -653,3 +653,39 @@ body.demo .screen{transition:none}
 .avatar-row{gap:10px}
 .reveal-row.many{gap:16px}
 .reveal-row.many .item-card{width:182px}
+
+/* icon polish */
+.mc-svg{width:104px;height:76px;background:none!important;display:flex;align-items:center;justify-content:center}
+.mc-svg svg{width:104px;height:78px;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}
+.menu-card{height:146px}
+.top-svg{width:30px;height:30px;vertical-align:middle}
+.help-q{font-size:34px;font-weight:900;color:#fff;text-shadow:0 3px 0 rgba(4,36,77,.6)}
+.anchor-svg{width:64px;height:64px;filter:drop-shadow(0 5px 5px rgba(0,0,0,.5))}
+.daily-ico{width:22px;height:22px;flex:none}
+
+/* Font Awesome icons (bundled inline SVG) */
+.fa-ico{width:1em;height:1em;display:inline-block;vertical-align:-.12em;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+[data-fa]{display:inline-flex;align-items:center;justify-content:center;color:#ffd94d}
+.mc-fa{width:54px;height:54px}
+.logo-fa{width:44px;height:44px;color:#ffd94d}
+.top-fa{width:22px;height:22px;color:#fff}
+.coin-ico [data-fa]{color:#ffd94d}
+.plaque-anchor [data-fa]{color:#ffd94d;font-size:26px}
+.stars [data-fa]{color:#ffd94d;margin:0 2px}
+
+/* Sample 1 final style: dark shadow harbor, dark overlay, simple buttons */
+.bg:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,10,24,.55),rgba(2,10,24,.25) 40%,rgba(2,10,24,.72));pointer-events:none}
+.menu-card.blue,.menu-card.teal,.menu-card.orange,.menu-card.purple{background:rgba(8,20,38,.78)}
+.menu-card{border:1.5px solid rgba(255,217,77,.75);border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,.55);backdrop-filter:blur(3px)}
+.menu-card:after{display:none}
+.menu-card .mc-label{color:#fff;letter-spacing:1px}
+.play-btn{background:linear-gradient(180deg,#f5c542,#d97706)!important;border:1.5px solid #ffe27a!important;border-radius:16px!important;box-shadow:0 12px 34px rgba(217,119,6,.45),0 8px 24px rgba(0,0,0,.6)!important;color:#1a1002!important}
+.btn{border-radius:14px!important}
+.coin-pill,.icon-btn,.profile-chip{background:rgba(8,20,38,.78)!important;border:1.5px solid rgba(255,217,77,.6)!important;box-shadow:0 6px 18px rgba(0,0,0,.5)!important}
+.logo.plaque,.plaque{background:rgba(8,20,38,.72)!important;border:1.5px solid rgba(255,217,77,.65)!important;box-shadow:0 12px 32px rgba(0,0,0,.6)!important;border-radius:18px!important}
+.name-plate{background:rgba(8,20,38,.78)!important;border:1.5px solid rgba(255,217,77,.55)!important;border-radius:14px!important;box-shadow:0 8px 22px rgba(0,0,0,.55)!important}
+.menu-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px 8px}
+.mc-art{display:flex;align-items:center;justify-content:center;width:76px;height:64px;border:none!important;background:none!important}
+.mc-fa{width:52px;height:52px}
+.mc-label{text-align:center}
+.mc-svg svg{width:52px;height:52px}
