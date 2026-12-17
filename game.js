@@ -69,19 +69,19 @@ const ROOMS = [
 
 /* portrait index into the 3x2 character sheet */
 const RIVALS = [
-  {id:"mia", name:"MIA", title:"Early Rusher", portrait:0, color:"#2196f3",
+  {id:"mia", name:"MIA", title:"Your Rival", portrait:0, color:"#2196f3",
    capFactor:.78, pace:1.5, bluff:0, specialist:null, sniper:false,
    taunt:"Too slow, Captain!"},
-  {id:"rex", name:"CAPTAIN REX", title:"The Bluffer", portrait:1, color:"#e83a3a",
+  {id:"rex", name:"CAPTAIN REX", title:"Harbor Shark", portrait:1, color:"#e83a3a",
    capFactor:.85, pace:.9, bluff:.35, specialist:null, sniper:false,
    taunt:"That crate is MINE!"},
-  {id:"tom", name:"OLD TOM", title:"The Miser", portrait:2, color:"#07806f",
+  {id:"tom", name:"OLD TOM", title:"Old Salt", portrait:2, color:"#07806f",
    capFactor:.62, pace:.55, bluff:0, specialist:null, sniper:false,
    taunt:"Not a coin more…"},
   {id:"zara", name:"ZARA", title:"Sharp Eye", portrait:3, color:"#8b3dff",
    capFactor:.8, pace:.85, bluff:0, specialist:["treasure","quirky"], sniper:false,
    taunt:"I know treasure when I smell it."},
-  {id:"rook", name:"CAPTAIN ROOK", title:"Late Sniper", portrait:4, color:"#f06a00",
+  {id:"rook", name:"CAPTAIN ROOK", title:"Harbor Veteran", portrait:4, color:"#f06a00",
    capFactor:1.02, pace:.7, bluff:.15, specialist:null, sniper:true,
    taunt:"I always bid last."}
 ];
@@ -354,6 +354,30 @@ function itemIcon(item, size){
     ICON_COLORS[item.rarity]+'" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" '+
     'style="filter:drop-shadow(0 4px 3px rgba(0,0,0,.28))">'+p+'</svg>';
 }
+/* painted item sheet (4x3): trophy guitar radio crown / compass wheel telescope map / gem anchor lantern chest */
+const ITEM_ART = {trophy:0,guitar:1,radio:2,crown:3,compass:4,wheel:5,telescope:6,map:7,gem:8,anchor:9,
+  lantern:10,coins:11,sextant:4,boat:7,bell:10,flag:7,ring:8,pearl:8,goblet:0,medal:0,orb:8,key:11,
+  camera:2,watch:4,typewriter:2,gramophone:2,phone:2,record:2,projector:2,drill:9,toolbox:11,gear:5,
+  hook:9,panel:6,generator:10,helmet:10,net:7,pump:10,propeller:5,horseshoe:9,skull:8,parrot:8,
+  boot:9,bird:8,statue:0,octopus:8,bottle:7,sword:9};
+function itemArtPos(idx){ // zoomed crop: item fills the frame, navy margins trimmed
+  const col=idx%4, row=Math.floor(idx/4);
+  return ((0.175+1.35*col)/4.4*100)+"% "+((0.175+1.35*row)/3.05*100)+"%";
+}
+function itemArt(item){
+  const assets = (typeof window!=="undefined" && window.ASSETS) || {};
+  const idx = ITEM_ART[item.icon];
+  if(assets.items && idx!==undefined){
+    const hue = ((item.id*37)%5-2)*7;
+    return '<div class="item-art" style="background-image:url('+assets.items+');background-size:540% 405%;background-position:'+
+      itemArtPos(idx)+';filter:hue-rotate('+hue+'deg) drop-shadow(0 10px 12px rgba(0,0,0,.45))"></div>';
+  }
+  return '<div class="item-art" style="display:flex;align-items:center;justify-content:center">'+itemIcon(item,110)+'</div>';
+}
+function starsHtml(n,total){
+  let h=""; for(let i=0;i<(total||5);i++) h += i<n ? "★" : '<span class="off">★</span>';
+  return h;
+}
 function crateArt(seed, open){
   const hue = [0,-8,10,-16][seed%4];
   const lid = open
@@ -426,9 +450,9 @@ function sparkles(x,y,n){
     stage.appendChild(el); setTimeout(()=>el.remove(),1050);
   }
 }
-const BG_FOR = {home:"harbor",profile:"harbor",rooms:"harbor",choose:"harbor",
-  inspect:"warehouse",betting:"harbor",reveal:"warehouse",results:"harbor",
-  collection:"workshop",shop:"workshop",repair:"workshop",howto:"harbor"};
+const BG_FOR = {home:"harbor",profile:"harbor",rooms:"betting",choose:"betting",
+  inspect:"warehouse",betting:"betting",reveal:"betting",results:"harbor",
+  collection:"collection",shop:"workshop",repair:"workshop",howto:"harbor"};
 const BG_FALLBACK = {
   harbor:"linear-gradient(180deg,#123a7d 0%,#7a3b69 34%,#e8763a 52%,#0d4f8f 54%,#06264f 100%)",
   warehouse:"linear-gradient(180deg,#1a1208,#3a2812 55%,#140d05)",
@@ -445,7 +469,8 @@ function showScreen(name){
   const assets = (typeof window!=="undefined" && window.ASSETS) || {};
   if(assets[bgKey]) layer.style.backgroundImage = "url("+assets[bgKey]+")";
   else layer.style.backgroundImage = BG_FALLBACK[bgKey];
-  layer.classList.toggle("dim", ["rooms","collection","shop","profile","howto","results"].includes(name));
+  layer.classList.toggle("dim", ["rooms","choose","profile","howto","results"].includes(name));
+  const stage = $("#stage"); if(stage) stage.dataset.screen = name;
   renderTop();
 }
 function avatarStyle(el, profile){
@@ -473,6 +498,9 @@ function renderTop(){
   $("#topName").textContent = S.profile.name;
   $("#topLevel").textContent = "LEVEL "+S.level;
   $("#topXpFill").style.width = clamp(S.xp/xpForLevel(S.level)*100,0,100)+"%";
+  const xt = $("#topXpText"); if(xt) xt.textContent = fmt(S.xp)+" / "+fmt(xpForLevel(S.level));
+  const lb = $("#betLevelBadge"); if(lb) lb.innerHTML = "LEVEL<b>"+S.level+"</b><span>★</span>";
+  const yc = $("#yourCoins"); if(yc) yc.textContent = fmt(S.coins);
   avatarStyle($("#topAvatar"), S.profile);
   $("#soundBtn").textContent = S.muted ? "✕" : "♪";
   const badge = $("#collectionBadge");
@@ -481,8 +509,22 @@ function renderTop(){
 }
 
 /* ---------------- home / daily / profile ---------------- */
+
+function paintStaticArt(){
+  const assets = (typeof window!=="undefined" && window.ASSETS) || {};
+  if(!assets.items) return;
+  $$(".mc-art").forEach(el=>{
+    el.style.backgroundImage = "url("+assets.items+")";
+    el.style.backgroundSize = "540% 405%";
+    el.style.backgroundPosition = itemArtPos(+el.dataset.art||11);
+  });
+  const lc = $("#logoCrate");
+  if(lc){ lc.style.backgroundImage = "url("+assets.items+")";
+    lc.style.backgroundSize = "540% 405%"; lc.style.backgroundPosition = itemArtPos(11); }
+}
 function renderHome(){
   rollDaily();
+  paintStaticArt();
   const strip = $("#dailyStrip");
   const orderItem = ITEMS[S.specialOrder.itemId];
   let html = "";
@@ -493,7 +535,7 @@ function renderHome(){
   html += '<span class="daily-chip">◎ Quest: win 2 crates today ('+Math.min(S.daily.questWins,2)+'/2)'+
     (S.daily.questWins>=2 && !S.daily.questClaimed
       ? ' <button class="btn gold" data-action="claim-quest">+800</button>' : '')+'</span>';
-  html += '<span class="daily-chip">✎ Special order: '+orderItem.name+' pays x'+S.specialOrder.mult+'</span>';
+  html += '<span class="daily-chip">✎ Order: '+orderItem.name+' pays x'+S.specialOrder.mult+'</span>';
   strip.innerHTML = html;
   renderTop();
 }
@@ -546,23 +588,31 @@ function newRound(room){
     passed:false, over:false, log:[], inspectLeft:room.inspectSec,
     cluesFound:0, soldPrice:0, won:false, decidedCount:0, chain:0};
 }
+
 function renderRooms(){
-  $("#roomGrid").innerHTML = ROOMS.map(room=>{
+  const assets = (typeof window!=="undefined" && window.ASSETS) || {};
+  const ribbonCls = ["teal","orange","purple","purple"];
+  const chipCls = ["teal","orange","purple","magenta"];
+  const chipIco = ["⚒","◷","▣","◆"];
+  const starN = [1,3,4,5];
+  $("#roomGrid").innerHTML = ROOMS.map((room,i)=>{
     const locked = S.level < room.unlock;
     const afford = S.coins >= room.entry;
-    return '<div class="panel room-card'+(locked?" locked":"")+'">'
-      +'<div class="r-ico">'+room.icon+'</div><h3>'+room.name.toUpperCase()+'</h3>'
-      +'<span class="room-type">'+room.type+'</span>'
-      +'<div class="room-rows">'
-      +'Entry fee <b>'+fmt(room.entry)+'</b><br>'
-      +'Rivals <b>'+room.rivals+'</b><br>'
-      +'Typical haul <b>'+room.haul+'</b><br>'
-      +'Fake risk <b>'+(room.fakeRate<.15?"Low":room.fakeRate<.25?"Medium":"High")+'</b>'
+    const art = assets["room"+i] ? ' style="background-image:url('+assets["room"+i]+')"' : "";
+    return '<div class="room-card'+(locked?" locked":"")+'">'
+      +'<div class="room-ribbon '+ribbonCls[i]+'">'+(i===3?'<span class="crown-top">♛</span>':"")
+      +room.name.toUpperCase()+'</div>'
+      +'<div class="room-art"'+art+'>'
+      +(locked?'<div class="lock-veil"><span class="lk">⚿</span><span class="lt">LOCKED</span>'
+        +'<span class="lt2">REACH LEVEL '+room.unlock+'</span></div>':"")
       +'</div>'
-      +'<p style="font-size:14.5px;font-weight:700;color:#bfdbfe;min-height:40px">'+room.desc+'</p>'
-      +'<button class="btn '+(locked?"wood":afford?"green":"red")+'" data-action="enter-room" data-arg="'+room.id+'"'+
-        (locked?" disabled":"")+'>'+(locked?"LOCKED":afford?"ENTER · "+fmt(room.entry):"NEED "+fmt(room.entry))+'</button>'
-      +(locked?'<div class="lock-veil"><span class="lk">⚿</span><span class="lt">Unlocks at Level '+room.unlock+'</span></div>':"")
+      +'<div class="entry-pill"><span class="coin-ico sm">★</span>ENTRY<b>'+fmt(room.entry)+'</b></div>'
+      +'<span class="type-chip '+chipCls[i]+'">'+chipIco[i]+" "+room.type.toUpperCase()+'</span>'
+      +'<div class="room-level">LEVEL <span class="stars">'+starsHtml(starN[i])+'</span>'
+      +'<span class="lvl-badge">'+room.unlock+'</span></div>'
+      +'<div class="room-desc">'+room.desc+' Haul '+room.haul+' · '+room.rivals+' rivals</div>'
+      +'<button class="btn room-enter '+(locked?"grey":afford?"green":"red")+'" data-action="enter-room" data-arg="'+room.id+'"'
+      +(locked?" disabled":"")+'>'+(locked?"⚿ LOCKED":afford?"ENTER ›":"NEED "+fmt(room.entry))+'</button>'
       +'</div>';
   }).join("");
   renderTop();
@@ -584,12 +634,12 @@ function enterRoom(roomId, freeEntry){
   return true;
 }
 function renderChoose(){
-  $("#chooseTitle").innerHTML = R.room.name.toUpperCase()+' — PICK YOUR <span class="gold">CRATE</span>';
+  $("#chooseTitle").innerHTML = '<span class="t-white">'+R.room.name.toUpperCase()+'</span> <span class="t-gold">CRATES</span>';
   $("#chooseSub").textContent = R.room.type+" · entry paid "+fmt(R.entryPaid)+" · one of these hides the good stuff.";
   $("#crateRow").innerHTML = R.crates.map((c,i)=>
     '<div class="crate-pick" data-action="pick-crate" data-arg="'+i+'">'
     + crateArt(i+ (R.room.id.length))
-    + '<div><span class="crate-hint">CRATE '+(i+1)+'<small>'+c.hint[0]+'</small></span></div></div>').join("");
+    + '<div><span class="crate-hint">⚓ CRATE '+(i+1)+'<small>'+c.hint[0]+' — '+c.hint[1]+'</small></span></div></div>').join("");
   renderTop();
 }
 function pickCrate(i){
@@ -600,44 +650,45 @@ function pickCrate(i){
 /* ---------------- inspect ---------------- */
 let inspectTimerId = null, flashPos = {x:280,y:200};
 function flashRadius(){ return [120,150,185,225][S.upgrades.flash] || 120; }
+
 function renderInspect(){
-  $("#inspectTitle").innerHTML = 'INSPECT THE <span class="gold">CRATE</span>';
-  $("#inspectCrateArt").innerHTML = crateArt(R.crateSeed,false)
-    .replace('class="crate-art"','class="crate-art" style="width:560px;height:400px"');
-  const spots = [[150,150],[290,110],[420,160],[210,270],[370,285],[290,210]];
+  $("#inspectTitle").innerHTML = '<span class="t-white">INSPECT</span><span class="t-gold">THE CRATE</span>';
+  const spots = [[205,150],[330,125],[435,190],[250,275],[385,285],[320,205]];
   $("#faintLayer").innerHTML = R.crate.items.map((inst,i)=>{
     const item = ITEMS[inst.itemId]; const [x,y] = spots[i%spots.length];
     const suspicious = inst.fake && S.upgrades.appraisal;
     return '<div class="faint-item" data-fx="'+x+'" data-fy="'+y+'" style="left:'+x+'px;top:'+y+'px">'
-      + itemIcon(item, 92)
-      + (suspicious?'<div style="text-align:center;font-weight:900;color:#f87171;font-size:15px">SUSPICIOUS?</div>':"")
+      + itemArt(item)
+      + (suspicious?'<div style="text-align:center;font-weight:900;color:#ff8a7a;font-size:15px;text-shadow:0 2px 0 #000">SUSPICIOUS?</div>':"")
       + '</div>';
   }).join("");
-  $("#clueRow").innerHTML = R.crate.clues.map((c,i)=>
-    '<div class="clue-slot" id="clue'+i+'"><span class="clue-type">'+(c[2]||"◎ CLUE")+'</span><br>Clue '+(i+1)+'<small>shine your light…</small></div>').join("");
+  $("#clueRow").innerHTML = R.crate.clues.map((c,i)=>{
+    const parts = (c[2]||"✦ CLUE").split(" ");
+    return '<div class="clue-slot" id="clue'+i+'"><span class="clue-ico">'+parts[0]+'</span>'
+      +'<div><span class="clue-type">'+(parts.slice(1).join(" ")||"CLUE")+' · '+(i+1)+'</span>'
+      +'???<small>shine your light…</small></div></div>';
+  }).join("");
   R.cluesFound = 0;
   $("#inspectTimer").textContent = "0:"+String(R.inspectLeft).padStart(2,"0");
   const hint = $("#inspectHint");
-  if(!S.tutorialDone){
-    hint.textContent = "Move your light over the crate — items glow faintly through the wood!";
-    hint.classList.remove("hidden");
-  } else hint.classList.add("hidden");
-  moveFlash(280,200);
+  hint.innerHTML = "☝ Move the light<br>to peek inside";
+  hint.classList.remove("hidden");
+  moveFlash(300,200);
   renderTop();
 }
+
 function moveFlash(x,y){
   flashPos = {x,y};
   const r = flashRadius();
   const dark = $("#darkLayer"); if(!dark) return;
-  dark.style.background = "radial-gradient(circle "+r+"px at "+x+"px "+y+
-    "px, rgba(2,8,22,.18) 0%, rgba(2,8,22,.55) 55%, rgba(2,8,22,.92) 100%)";
+  dark.style.background = "radial-gradient(circle "+r+"px at "+(x+70)+"px "+(y+70)+
+    "px, rgba(255,220,140,.58) 0%, rgba(255,185,75,.28) 48%, rgba(255,160,50,0) 72%)";
   $$("#faintLayer .faint-item").forEach(el=>{
     const dx = +el.dataset.fx - x, dy = +el.dataset.fy - y;
     const d = Math.sqrt(dx*dx+dy*dy);
-    const cap = 0.34 + S.upgrades.flash*0.07;         // never fully clear
-    el.style.opacity = d < r ? String(clamp(cap*(1-d/r)+0.06,0,cap)) : "0";
+    const cap = 0.56 + S.upgrades.flash*0.08;         // half-visible, never fully clear
+    el.style.opacity = d < r ? String(clamp(cap*(1-d/r)+0.07,0,cap)) : "0";
   });
-  // clue discovery: dwelling near crate zones reveals clues one by one
   if(R && currentScreen==="inspect" && R.cluesFound < R.crate.clues.length){
     const zones = [[140,120],[420,120],[280,300],[280,140]];
     const z = zones[R.cluesFound % zones.length];
@@ -651,9 +702,13 @@ function revealClue(){
   const i = R.cluesFound; if(i >= R.crate.clues.length) return;
   const c = R.crate.clues[i];
   const el = $("#clue"+i);
-  if(el){ el.classList.add("found"); el.innerHTML = '<span class="clue-type">'+(c[2]||"✦ CLUE")+'</span><br>'+c[0]+"<small>"+c[1]+"</small>"; }
+  if(el){ el.classList.add("found");
+    const parts = (c[2]||"✦ CLUE").split(" ");
+    el.innerHTML = '<span class="clue-ico">'+parts[0]+'</span><div><span class="clue-type">'
+      +(parts.slice(1).join(" ")||"CLUE")+'</span>'+c[0].toUpperCase()+"<small>"+c[1]+"</small></div>"; }
   R.cluesFound++; sfx("clue");
-  if(R.cluesFound >= R.crate.clues.length) $("#inspectHint").classList.add("hidden");
+  if(R.cluesFound >= R.crate.clues.length)
+    $("#inspectHint").innerHTML = "★ All clues found!<br>Ready to bid?";
 }
 function startInspectTimer(){
   stopInspectTimer();
@@ -794,30 +849,44 @@ function startBetting(){
   }
 }
 function stopBetTimer(){ if(betTimerId){ clearInterval(betTimerId); betTimerId=null; } }
+
+const RIVAL_ORDER = ["rex","mia","tom","zara","rook"];
+const RIVAL_STARS = {mia:2,rex:3,tom:2,zara:3,rook:4};
+const RIVAL_PADDLE = {rex:1,mia:2,tom:3,zara:4,rook:5};
 function renderBettingScreen(){
-  $("#bidRoomLabel").textContent = R.room.name.toUpperCase()+" · "+R.room.type.toUpperCase()+" · CURRENT BID";
-  $("#betCrate").innerHTML = crateArt(R.crateSeed,false)
-    .replace('class="crate-art"','class="crate-art" style="width:330px;height:248px"');
+  const roomWords = R.room.name.toUpperCase().split(" ");
+  $("#bidRoomLabel").innerHTML = '<span class="t-white">'+roomWords.join(" ")+'</span>'
+    +'<span class="t-gold">'+R.room.type.toUpperCase()+'</span>';
   const card = r=>{
     const d=r.def;
-    return '<div class="panel rival-card" id="rival-'+d.id+'">'
-      +'<div class="crown">♛</div>'
-      +'<span class="avatar" style="'+portraitStyle(d.portrait)+'">'
-      +((typeof window!=="undefined"&&window.ASSETS&&window.ASSETS.characters)?"":d.name[0])+'</span>'
+    return '<div class="rival-card" id="rival-'+d.id+'">'
+      +'<div class="crown">♛<small>HIGHEST</small></div>'
+      +'<div class="rival-bubble"><span class="coin-ico sm">★</span><span id="rbid-'+d.id+'">—</span></div>'
+      +'<div class="rival-portrait" style="'+portraitStyle(d.portrait)+'"></div>'
+      +'<div class="rival-paddle" style="background:linear-gradient(180deg,'+d.color+','+d.color+'cc)">'+RIVAL_PADDLE[d.id]+'</div>'
+      +'<div class="rival-plate" style="background:linear-gradient(180deg,'+d.color+','+d.color+'b8)">'
       +'<h4>'+d.name+'</h4><div class="r-title">'+d.title+'</div>'
-      +'<div class="r-bid" id="rbid-'+d.id+'">—</div>'
+      +'<div class="stars">'+starsHtml(RIVAL_STARS[d.id]||3)+'</div></div>'
       +'<div class="r-state" id="rstate-'+d.id+'">WATCHING</div></div>';
   };
-  const half = Math.ceil(R.rivals.length/2);
-  $("#rivalLeft").innerHTML = R.rivals.slice(0,half).map(card).join("");
-  $("#rivalRight").innerHTML = R.rivals.slice(half).map(card).join("");
+  const ordered = R.rivals.slice().sort((a,b)=>RIVAL_ORDER.indexOf(a.def.id)-RIVAL_ORDER.indexOf(b.def.id));
+  const half = Math.ceil(ordered.length/2);
+  const many = ordered.length>4 ? " many" : "";
+  $("#rivalLeft").className = "rival-side left"+many;
+  $("#rivalRight").className = "rival-side right"+many;
+  $("#rivalLeft").innerHTML = ordered.slice(0,half).map(card).join("");
+  $("#rivalRight").innerHTML = ordered.slice(half).map(card).join("");
   const steps = R.room.steps;
   $("#bidControls").innerHTML =
-    steps.map(s=>'<button class="btn blue" data-action="bid-step" data-arg="'+s+'">+'+fmt(s)+'</button>').join("")
-    +'<span class="custom-bid"><input id="customBid" type="number" min="0" placeholder="Custom">'
+    '<div class="your-coins"><div class="yc-row"><span class="coin-ico lg">★</span><span id="yourCoins">'+fmt(S.coins)+'</span></div>'
+    +'<small>YOUR COINS</small><button class="coin-plus" data-action="coin-plus" title="Get more coins">+</button></div>'
+    +'<div class="bid-center"><div class="bid-steps">'
+    + steps.map((s,i)=>'<button class="btn blue step-btn s'+(i+1)+'" data-action="bid-step" data-arg="'+s+'">+'+fmt(s)+'</button>').join("")
+    +'</div><button class="btn green bid-main" data-action="bid-step" data-arg="'+steps[0]+'">⚒ BID<small id="bidBtnAmt">BID '+fmt(minNextBid())+'</small></button>'
+    +'<div class="bid-extras"><span class="custom-bid"><input id="customBid" type="number" min="0" placeholder="Custom">'
     +'<button class="btn gold small" data-action="bid-custom">BID</button></span>'
-    +'<button class="btn purple" data-action="bid-allin">ALL IN</button>'
-    +'<button class="btn red" data-action="bid-pass">✕ PASS</button>';
+    +'<button class="btn purple small" data-action="bid-allin">ALL IN</button></div></div>'
+    +'<button class="btn red pass-btn" data-action="bid-pass">✕ PASS</button>';
   const radar = $("#radarNote");
   if(S.upgrades.radar){
     radar.classList.remove("hidden");
@@ -842,6 +911,7 @@ function renderBetting(){
     $("#rstate-"+r.def.id).textContent = r.out? "OUT" :
       (R.leader===r.def.id? "HIGHEST BID" : (!r.entered? "WAITING…" : "WATCHING"));
   });
+  const bb = $("#bidBtnAmt"); if(bb) bb.textContent = R.leader==="you" ? "YOU LEAD ★" : "BID "+fmt(minNextBid());
   renderTop();
 }
 function renderGoing(){
@@ -852,8 +922,10 @@ function renderGoing(){
   const left = R.bid===0 ? total : (3-R.goingStage-1)*R.room.goingMs + Math.max(0,R.goingLeft);
   fill.style.width = clamp(left/total*100,0,100)+"%";
   if(!R.over){
-    text.textContent = R.bid===0 ? "WHO OPENS THE BIDDING?" :
+    text.textContent = R.bid===0 ? "" :
       R.goingStage===0 ? "" : R.goingStage===1 ? "GOING ONCE…" : "GOING TWICE…";
+    const gt2 = $("#goingTime");
+    if(gt2) gt2.textContent = "0:"+String(Math.max(0,Math.ceil(left/1000))).padStart(2,"0");
   }
 }
 
@@ -864,26 +936,35 @@ function sellPrice(inst){
     p = Math.round(p * S.specialOrder.mult);
   return p;
 }
+
 function renderReveal(){
   showScreen("reveal");
   R.decidedCount = 0;
-  const total = R.crate.totalValue;
-  $("#revealTitle").innerHTML = 'CRATE <span class="gold">REVEALED!</span>';
-  $("#revealSub").textContent = "You paid "+fmt(R.soldPrice)+" (+ entry "+fmt(R.entryPaid)+"). Collect or sell each treasure.";
+  $("#revealTitle").innerHTML = '<span class="t-white">YOU WON THE</span><span class="t-gold">CRATE!</span>';
+  const conf = $("#confetti");
+  if(conf && !conf.children.length){
+    const cols = ["#ff5a8a","#ffd94d","#2ea6ff","#5ee86e","#b45cff","#ff8a00"];
+    let h=""; for(let i=0;i<46;i++)
+      h += '<i style="left:'+(i*97%100)+'%;top:-20px;background:'+cols[i%6]
+        +';animation-delay:'+((i*37)%30/10)+'s;animation-duration:'+(2.8+(i%5)*0.5)+'s"></i>';
+    conf.innerHTML = h;
+  }
+  $("#revealRow").className = "reveal-row" + (R.crate.items.length>4 ? " many" : "");
   $("#revealRow").innerHTML = R.crate.items.map((inst,i)=>{
     const item = ITEMS[inst.itemId];
     const order = S.specialOrder && S.specialOrder.itemId===inst.itemId && !inst.fake;
     return '<div class="item-card r-'+item.rarity+' pop-in" id="reveal-'+i+'" style="animation-delay:'+(i*0.16)+'s">'
+      +'<div class="rarity-ribbon '+item.rarity+'">'+(item.rarity==="legendary"?"♛ ":"")+RARITY_LABEL[item.rarity]+'</div>'
       +(inst.fake?'<div class="fake-stamp">FAKE</div>':"")
-      +'<div class="i-ico">'+itemIcon(item,96)+'</div>'
-      +'<h4>'+item.name+'</h4>'
-      +'<span class="rarity-tag '+item.rarity+'">'+RARITY_LABEL[item.rarity]+'</span>'
+      +'<div class="i-art-wrap">'+itemArt(item)+'</div>'
+      +'<h4>'+item.name.toUpperCase()+'</h4>'
+      +'<span class="rarity-tag">'+RARITY_LABEL[item.rarity]+'</span>'
       +'<div class="i-cond">Condition '+inst.condition+'%'+(inst.junk?" · salvage":"")+'</div>'
-      +'<div class="i-val">'+fmt(sellPrice(inst))+' coins</div>'
-      +(order?'<div style="font-weight:900;color:#b45309;font-size:14px">Special order x'+S.specialOrder.mult+'!</div>':"")
+      +'<div><span class="i-val"><span class="coin-ico sm">★</span>'+fmt(sellPrice(inst))+'</span></div>'
+      +(order?'<div style="font-weight:900;color:#fff;font-size:14px;text-shadow:0 1px 0 #000">Special order x'+S.specialOrder.mult+'!</div>':"")
       +'<div class="i-actions">'
-      +'<button class="btn teal" data-action="collect-item" data-arg="'+i+'">COLLECT</button>'
-      +'<button class="btn gold" data-action="sell-item" data-arg="'+i+'">SELL NOW</button>'
+      +'<button class="btn blue" data-action="collect-item" data-arg="'+i+'">▣ COLLECT</button>'
+      +'<button class="btn green" data-action="sell-item" data-arg="'+i+'">★ SELL</button>'
       +'</div></div>';
   }).join("");
   updateRevealSummary();
@@ -894,11 +975,18 @@ function renderReveal(){
   $("#toResultsBtn").disabled = true;
   renderTop();
 }
+
 function updateRevealSummary(){
   const total = R.crate.items.reduce((a,x)=>a+sellPrice(x),0);
-  const profit = total - R.soldPrice - R.entryPaid;
-  $("#revealSummary").innerHTML = "Loot value <b>"+fmt(total)+"</b> · Paid <b>"+fmt(R.soldPrice+R.entryPaid)+
-    "</b> · <span class='"+(profit>=0?"pos":"neg")+"'>"+(profit>=0?"+":"")+fmt(profit)+"</span>";
+  const paid = R.soldPrice + R.entryPaid;
+  const profit = total - paid;
+  $("#revealSummary").innerHTML =
+    '<div class="rs-row">YOU PAID<span class="rs-val">'+fmt(paid)+' <span class="coin-ico sm">★</span></span></div>'
+    +'<div class="rs-row">TOTAL VALUE<span class="rs-val">'+fmt(total)+' <span class="coin-ico sm">★</span></span></div>'
+    +'<div class="rs-row '+(profit>=0?"profit":"loss")+'">PROFIT<span class="rs-val">'
+    +(profit>=0?"+":"")+fmt(profit)+' '+(profit>=0?"▲":"▼")+'</span></div>';
+  const sb = $("#sellAllBtn");
+  if(sb) sb.innerHTML = "★ SELL ALL<small>EARN "+fmt(total)+" COINS</small>";
 }
 function decideItem(i, how){
   const inst = R.crate.items[i];
@@ -910,7 +998,7 @@ function decideItem(i, how){
       condition:inst.condition, value:inst.value, fake:inst.fake});
     if(ITEMS[inst.itemId].rarity==="legendary" && !inst.fake) earnBadge("legendary");
     checkSets(); sfx("clue");
-    if(card) card.insertAdjacentHTML("beforeend",'<div class="decided-tag">COLLECTED</div>');
+    if(card) card.insertAdjacentHTML("beforeend",'<div class="decided-tag">▣ COLLECTED</div>');
   }else{
     const price = sellPrice(inst);
     S.coins += price; R.soldBack = (R.soldBack||0) + price;
@@ -962,7 +1050,9 @@ function renderResults(){
   const leveled = addXp(xpGain);
   if(!S.tutorialDone) S.tutorialDone = true;
   rescueCheck(); save();
-  $("#resultTitle").textContent = R.won ? (profit>=0?"YOU WIN!":"YOU WIN… BARELY") : "OUTBID!";
+  $("#resultTitle").innerHTML = R.won
+    ? '<span class="t-white">YOU</span> <span class="t-gold">'+(profit>=0?"WIN!":"WIN… BARELY")+'</span>'
+    : '<span class="t-white">OUT</span><span class="t-gold">BID!</span>';
   const rp = $("#resultProfit");
   rp.textContent = (profit>=0?"+":"")+fmt(profit);
   rp.className = "r-profit "+(profit>=0?"pos":"neg");
@@ -986,32 +1076,35 @@ function nextUnlockText(){
 
 /* ---------------- collection ---------------- */
 let collectionFilter = "all";
+
 function renderCollection(){
-  const filters = [["all","ALL"],["common","COMMON"],["rare","RARE"],["epic","EPIC"],["legendary","LEGENDARY"]];
+  const filters = [["all","⚓ ALL"],["legendary","♛ LEGENDARY"],["epic","◆ EPIC"],["rare","◆ RARE"],["common","◆ COMMON"]];
   const totalValue = S.collection.reduce((a,c)=>a+c.value,0);
   const distinct = new Set(S.collection.map(c=>c.itemId)).size;
+  $("#collectionCount").innerHTML = "⚓ "+distinct+" / 60 ITEMS"
+    +'<span class="xpbar"><i style="width:'+Math.round(distinct/60*100)+'%"></i></span>';
   $("#collectionFilters").innerHTML =
-    filters.map(([k,label])=>'<button class="btn small '+(collectionFilter===k?"gold on":"blue")+
-      '" data-action="collection-filter" data-arg="'+k+'">'+label+'</button>').join("")
-    +'<span class="spacer"></span><span class="total-value">'+distinct+' / 60 found · shelf worth '+fmt(totalValue)+' coins</span>';
+    filters.map(([k,label])=>'<button class="filter-chip f-'+k+(collectionFilter===k?" on":"")
+      +'" data-action="collection-filter" data-arg="'+k+'">'+label+'</button>').join("");
+  $("#collectionTotal").innerHTML = '<span class="coin-ico lg">★</span><span><small>TOTAL VALUE</small><b>'+fmt(totalValue)+'</b></span>';
   const owned = S.collection.filter(c=>collectionFilter==="all"||ITEMS[c.itemId].rarity===collectionFilter);
   let html = owned.map(c=>{
     const item = ITEMS[c.itemId];
     const order = S.specialOrder && S.specialOrder.itemId===c.itemId && !c.fake;
     return '<div class="item-card r-'+item.rarity+'">'
-      +(c.fake?'<div class="fake-stamp" style="font-size:26px">FAKE</div>':"")
-      +'<div class="i-ico">'+itemIcon(item,72)+'</div><h4>'+item.name+'</h4>'
-      +'<span class="rarity-tag '+item.rarity+'">'+RARITY_LABEL[item.rarity]+'</span>'
-      +'<div class="i-cond">Condition '+c.condition+'%</div>'
-      +'<div class="i-val" style="font-size:20px">'+fmt(sellPrice(c))+' coins</div>'
-      +(order?'<div style="font-weight:900;color:#b45309;font-size:13px">Special order x'+S.specialOrder.mult+'!</div>':"")
-      +'<div class="i-actions"><button class="btn gold" data-action="collection-sell" data-arg="'+c.uid+'">SELL</button></div></div>';
+      +'<div class="rarity-ribbon '+item.rarity+'">'+RARITY_LABEL[item.rarity]+'</div>'
+      +(c.fake?'<div class="fake-stamp" style="font-size:30px">FAKE</div>':"")
+      +'<div class="i-art-wrap">'+itemArt(item)+'</div><h4>'+item.name.toUpperCase()+'</h4>'
+      +'<div class="i-cond">Condition '+c.condition+'%'+(order?" · order x"+S.specialOrder.mult:"")+'</div>'
+      +'<div><span class="i-val"><span class="coin-ico sm">★</span>'+fmt(sellPrice(c))+'</span></div>'
+      +'<div class="i-actions"><button class="btn green" data-action="collection-sell" data-arg="'+c.uid+'">SELL</button></div></div>';
   }).join("");
   if(collectionFilter==="all"){
     const have = new Set(S.collection.map(c=>c.itemId));
-    const missing = ITEMS.filter(i=>!have.has(i.id)).slice(0, Math.max(0, 10-owned.length%10===10?0:10-owned.length%10));
-    html += missing.map(i=>'<div class="empty-slot"><span class="q">?</span>'+CATEGORIES[i.cat]+
-      '<small>'+RARITY_LABEL[i.rarity]+' · not found yet</small></div>').join("");
+    const fill = Math.max(0, 12-owned.length);
+    const missing = ITEMS.filter(i=>!have.has(i.id)).slice(0, fill);
+    html += missing.map(i=>'<div class="empty-slot"><span class="q">?</span>???'
+      +'<small>'+CATEGORIES[i.cat]+' · '+RARITY_LABEL[i.rarity]+' · not found yet</small></div>').join("");
   }
   $("#collectionGrid").innerHTML = html ||
     '<div class="empty-slot" style="grid-column:1/-1"><span class="q">?</span>Nothing here yet — win a crate and collect its treasure!</div>';
@@ -1035,27 +1128,46 @@ function collectionSell(uid){
 }
 
 /* ---------------- shop / repair ---------------- */
+
+let selectedRepairUid = null;
+const UPGRADE_ICO = {flash:"☀",clue:"◎",radar:"≋",appraisal:"◉"};
 function renderShop(){
   const repairable = S.collection.filter(c=>c.condition<100 && !c.fake);
-  $("#repairList").innerHTML = repairable.length ? repairable.map(c=>{
-    const item = ITEMS[c.itemId]; const q = repairQuote(c);
-    return '<div class="shop-row"><span class="s-ico">'+itemIcon(item,52)+'</span>'
-      +'<div class="s-main"><h4>'+item.name+'</h4>'
-      +'<p>Value '+fmt(c.value)+' → up to '+fmt(q.perfectValue)+' after repair</p>'
-      +'<div class="cond-bar"><i style="width:'+c.condition+'%"></i></div>'
-      +'<p>Condition '+c.condition+'%</p></div>'
-      +'<button class="btn orange" data-action="start-repair" data-arg="'+c.uid+'"'+
-      (S.coins<q.cost?" disabled":"")+'>REPAIR<br>'+fmt(q.cost)+'</button></div>';
-  }).join("") : '<div class="shop-row"><div class="s-main"><h4>Nothing to repair</h4>'+
-    '<p>Collect damaged treasures from crates, then fix them here to raise their value.</p></div></div>';
+  if(!repairable.find(c=>c.uid===selectedRepairUid))
+    selectedRepairUid = repairable.length ? repairable[0].uid : null;
+  const sel = repairable.find(c=>c.uid===selectedRepairUid);
+  if(sel){
+    const item = ITEMS[sel.itemId]; const q = repairQuote(sel);
+    $("#repairList").innerHTML =
+      '<div class="repair-feature"><div class="i-art-wrap">'+itemArt(item)+'</div>'
+      +'<h3>'+item.name.toUpperCase()+'</h3>'
+      +'<div class="cond-row">CONDITION<span class="cond-bar"><i style="width:'+sel.condition+'%"></i></span>'
+      +'<span class="cond-pct">'+sel.condition+'%</span></div>'
+      +'<div class="now-after"><div class="now-box"><small>NOW</small><b>★ '+fmt(sel.value)+'</b></div>'
+      +'<span class="now-arrow">➜</span>'
+      +'<div class="after-box"><small>AFTER REPAIR</small><b>★ '+fmt(q.perfectValue)+'</b></div></div>'
+      +'<div class="repair-picker">'+repairable.map(c=>{
+          const it = ITEMS[c.itemId];
+          return '<button class="pick-chip'+(c.uid===selectedRepairUid?" on":"")+'" data-action="pick-repair" data-arg="'+c.uid+'">'
+            +itemArt(it)+it.name+'<small>'+c.condition+'% · ★'+fmt(c.value)+'</small></button>';
+        }).join("")+'</div>'
+      +'<button class="btn orange repair-go" data-action="start-repair" data-arg="'+sel.uid+'"'
+      +(S.coins<q.cost?" disabled":"")+'>⚒ REPAIR — ★ '+fmt(q.cost)+'</button></div>';
+  } else {
+    $("#repairList").innerHTML = '<div class="empty-note">'+itemArt(ITEMS[24])
+      +'<b>Nothing to repair</b><br>Collect damaged treasures from crates, then fix them here to raise their value.</div>';
+  }
   $("#upgradeList").innerHTML = UPGRADES.map(u=>{
     const lvl = S.upgrades[u.id];
     const maxed = lvl>=u.max;
     const price = maxed?0:u.prices[lvl];
-    return '<div class="shop-row"><span class="s-ico">'+u.icon+'</span>'
-      +'<div class="s-main"><h4>'+u.name+(u.max>1?" · Lv "+lvl+"/"+u.max:"")+'</h4><p>'+u.desc+'</p></div>'
-      +'<button class="btn '+(maxed?"teal":"gold")+'" data-action="buy-upgrade" data-arg="'+u.id+'"'+
-      (maxed||S.coins<price?" disabled":"")+'>'+(maxed?"OWNED":"BUY<br>"+fmt(price))+'</button></div>';
+    return '<div class="shop-row"><span class="s-ico">'+UPGRADE_ICO[u.id]+'</span>'
+      +'<div class="s-main"><h4>'+u.name.toUpperCase()+'</h4><p>'+u.desc+'</p>'
+      +'<div class="stars">'+starsHtml(lvl, Math.max(u.max,3))+'</div></div>'
+      +'<div class="s-side">'
+      +(maxed?'':'<span class="price-pill"><span class="coin-ico sm">★</span>'+fmt(price)+'</span>')
+      +'<button class="btn '+(maxed?"teal":"green")+' buy-btn" data-action="buy-upgrade" data-arg="'+u.id+'"'
+      +(maxed||S.coins<price?" disabled":"")+'>'+(maxed?"OWNED":"BUY")+'</button></div></div>';
   }).join("");
   renderTop();
 }
@@ -1076,13 +1188,16 @@ function startRepair(uid){
   repairTarget = inst;
   const item = ITEMS[inst.itemId];
   $("#repairStage").innerHTML =
-    '<div class="i-ico">'+itemIcon(item,120)+'</div>'
-    +'<h2 style="font-size:32px;font-weight:900">'+item.name+'</h2>'
-    +'<div class="repair-nums"><span>Now: '+fmt(inst.value)+'</span><span style="color:#7CFC00">Perfect: '+fmt(q.perfectValue)+'</span><span style="color:#ffe27a">Cost: '+fmt(q.cost)+'</span></div>'
-    +'<p style="font-weight:800;color:#bfdbfe">Stop the needle in the green zone for a perfect repair!</p>'
-    +'<div class="timing-track"><div class="timing-needle" id="repairNeedle" style="left:0%"></div></div>'
-    +'<div class="cond-bar" style="height:16px"><i style="width:'+inst.condition+'%"></i></div>'
-    +'<p style="font-weight:800;margin-top:5px">Condition '+inst.condition+'%</p>';
+    '<div class="i-art-wrap">'+itemArt(item)+'</div>'
+    +'<h2>'+item.name.toUpperCase()+'</h2>'
+    +'<div class="cond-row">CONDITION<span class="cond-bar"><i style="width:'+inst.condition+'%"></i></span>'
+    +'<span class="cond-pct">'+inst.condition+'%</span></div>'
+    +'<div class="now-after"><div class="now-box"><small>NOW</small><b>★ '+fmt(inst.value)+'</b></div>'
+    +'<span class="now-arrow">➜</span>'
+    +'<div class="after-box"><small>AFTER REPAIR</small><b>★ '+fmt(q.perfectValue)+'</b></div></div>'
+    +'<div class="stop-label">STOP IN THE GREEN!</div>'
+    +'<div class="timing-track"><div class="timing-needle" id="repairNeedle" style="left:0%"></div></div>';
+  const hb = $("#repairHitBtn"); if(hb) hb.innerHTML = "⚒ REPAIR — ★ "+fmt(q.cost);
   showScreen("repair");
   repairNeedlePos = 0; repairDir = 1;
   stopRepairTimer();
@@ -1120,6 +1235,14 @@ const ACTIONS = {
   "open-howto": ()=>{ sfx("click"); showScreen("howto"); },
   "open-profile": ()=>{ sfx("click"); renderProfile(); showScreen("profile"); },
   "go-home": ()=>{ stopInspectTimer(); stopBetTimer(); stopRepairTimer(); sfx("click"); renderHome(); showScreen("home"); },
+  "coin-plus": ()=>{ toast("Win crates, claim the Daily Crate, or sell treasures to earn more coins!"); sfx("coin"); },
+  "pick-repair": arg=>{ selectedRepairUid = arg; renderShop(); sfx("click"); },
+  "collection-sell-all": ()=>{
+    if(!S.collection.length){ toast("Your collection is empty."); return; }
+    const total = S.collection.reduce((a,c)=>a+sellPrice(c),0);
+    S.collection = []; S.coins += total; sfx("coin"); coinFly("+"+fmt(total),640,360);
+    toast("Sold everything for "+fmt(total)+" coins!"); save(); renderCollection();
+  },
   "toggle-sound": ()=>{ S.muted=!S.muted; save(); renderTop(); if(!S.muted) sfx("click");
     toast(S.muted?"Sound off":"Sound on"); },
   "claim-daily": claimDaily,
@@ -1201,6 +1324,68 @@ function init(){
   renderHome();
   showScreen("home");
   if(rescueCheck()){ save(); renderHome(); }
+  demoHook();
+}
+/* screenshot/demo hook: only activates with ?demo=1 (optionally &screen=name).
+   Seeds a pretty mid-game state in memory only — never saves. */
+function demoHook(){
+  try{
+    const q = new URLSearchParams(window.location.search);
+    if(q.get("demo")!=="1") return;
+    document.body.classList.add("demo");
+    const screen = q.get("screen")||"home";
+    S.coins = 12450; S.level = 5; S.xp = 1250;
+    S.profile = {name:"Captain", avatarType:"char", avatar:5};
+    S.upgrades = {flash:1,clue:0,radar:0,appraisal:0};
+    S.daily.claimed = false;
+    const mk = (itemId,condition,value)=>({uid:"demo-"+itemId,itemId,condition,value,fake:false});
+    S.collection = [mk(12,92,2500),mk(24,45,700),mk(25,78,450),mk(0,88,600),
+      mk(13,95,3000),mk(2,64,900),mk(1,81,550),mk(48,57,200)];
+    S.badges = ["first-win","legendary"];
+    const room = ROOMS[2];
+    const seedRound = ()=>{
+      R = newRound(room);
+      R.crate = {items:[
+        {itemId:12,condition:92,value:2500,fake:false,decided:null},
+        {itemId:24,condition:45,value:1200,fake:false,decided:null},
+        {itemId:25,condition:78,value:450,fake:false,decided:null}],
+        totalValue:4150,
+        clues:[CLUE_POOL.heavy,CLUE_POOL.metal,CLUE_POOL.shine],
+        hint:CRATE_HINTS[0]};
+      R.crateSeed = 3; R.entryPaid = 0; R.inspectLeft = 15;
+    };
+    if(screen==="home"){ renderHome(); showScreen("home"); }
+    else if(screen==="rooms"){ renderRooms(); showScreen("rooms"); }
+    else if(screen==="profile"){ renderProfile(); showScreen("profile"); }
+    else if(screen==="collection"){ renderCollection(); showScreen("collection"); }
+    else if(screen==="shop"||screen==="repair"){ selectedRepairUid = "demo-24"; renderShop(); showScreen("shop"); }
+    else if(screen==="choose"){ seedRound(); R.entryPaid = room.entry; renderChoose(); showScreen("choose"); }
+    else if(screen==="inspect"){
+      seedRound(); renderInspect(); showScreen("inspect");
+      R.crate.clues.forEach((c,i)=>{ clueCooldown = 0; revealClue(); });
+      moveFlash(320,200);
+    }
+    else if(screen==="betting"){
+      seedRound(); setupAuction();
+      R.bid = 1250; R.leader = "rex"; R.goingStage = 1; R.goingLeft = 1400;
+      const bids = {rex:1250,mia:1100,tom:950,zara:800};
+      R.rivals.forEach(r=>{ r.lastBid = bids[r.def.id]||0; r.entered = true; });
+      renderBettingScreen(); showScreen("betting"); renderGoing();
+    }
+    else if(screen==="reveal"){
+      seedRound(); R.won = true; R.soldPrice = 1250; renderReveal();
+    }
+    else if(screen==="results"){
+      seedRound(); R.won = true; R.soldPrice = 1250; R.soldBack = 4150;
+      R.crate.items.forEach(x=>x.decided="sell"); renderResults();
+    }
+    else if(screen==="howto"){ showScreen("howto"); }
+    else if(screen==="repairgame"){
+      startRepair("demo-24"); stopRepairTimer();
+      const n = $("#repairNeedle"); if(n) n.style.left = "54%";
+    }
+    renderTop();
+  }catch(e){ /* demo hook must never break the game */ }
 }
 if(typeof document!=="undefined" && document.getElementById("stage")) init();
 

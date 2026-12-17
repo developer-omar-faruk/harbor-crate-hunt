@@ -1,191 +1,179 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
+<html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Harbor Crate Hunt — Inspect, Bid, Collect or Sell</title>
 <meta name="description" content="Harbor Crate Hunt: inspect mystery harbor crates with a flashlight, outbid rival bidders, reveal the loot, then collect it or sell it for profit.">
-<link rel="stylesheet" href="styles.css">
-</head>
+<link rel="stylesheet" href="styles.css"></head>
 <body>
-<div id="stage">
+<div id="stage" data-screen="home">
   <div class="bg" id="bgLayer"></div>
   <div id="topbar">
     <button class="profile-chip" data-action="open-profile" title="Your profile">
       <span class="avatar" id="topAvatar"></span>
-      <span class="profile-meta">
-        <span class="pname" id="topName">Captain</span><br>
-        <span class="plevel" id="topLevel">LEVEL 1</span>
-        <span class="xpbar"><i id="topXpFill"></i></span>
-      </span>
+      <span class="profile-meta"><span class="plevel" id="topLevel">LEVEL 1</span>
+      <span class="xpbar"><i id="topXpFill"></i></span>
+      <span class="xptext">XP <b id="topXpText">0 / 400</b> · <span id="topName">Captain</span></span></span>
     </button>
     <div class="top-right">
-      <div class="coin-pill"><span class="coin-ico">★</span><span id="coinBalance">5,000</span></div>
+      <div class="coin-pill"><span class="coin-ico">★</span><span id="coinBalance">5,000</span><button class="coin-plus" data-action="coin-plus" title="Get more coins">+</button></div>
       <button class="icon-btn" id="soundBtn" data-action="toggle-sound" title="Sound on/off">♪</button>
       <button class="icon-btn" data-action="open-howto" title="How to play">?</button>
     </div>
   </div>
 
   <section class="screen" id="screen-home">
-    <div class="logo"><div class="l1">⚓ HARBOR</div><div class="l2">CRATE HUNT</div></div>
+    <div class="logo plaque"><span class="plaque-anchor">⚓</span>
+      <div class="logo-lines"><div class="l1">HARBOR</div><div class="l2">CRATE HUNT</div></div>
+      <span class="plaque-crate" id="logoCrate"></span></div>
     <div class="home-play">
-      <button class="btn green big pulse" data-action="play">PLAY ▶</button><br>
-      <span class="home-tag">⚓ TAP TO START THE HUNT ⚓</span>
+      <button class="btn green play-btn pulse" data-action="play">PLAY <span class="play-tri">▶</span></button>
+      <div class="ribbon">⚓ TAP TO START THE HUNT ⚓</div>
     </div>
     <div class="daily-strip" id="dailyStrip"></div>
     <div class="home-menu">
-      <button class="menu-card blue" data-action="open-rooms"><span class="mc-ico">♠</span><span class="mc-label">BETTING<br>ROOMS</span></button>
-      <button class="menu-card teal" data-action="open-collection"><span class="mc-ico">▣</span><span class="mc-label">COLLECTION</span><span class="badge-dot hidden" id="collectionBadge">0</span></button>
-      <button class="menu-card orange" data-action="open-shop"><span class="mc-ico">⚒</span><span class="mc-label">REPAIR<br>&amp; SHOP</span></button>
-      <button class="menu-card purple" data-action="open-howto"><span class="mc-ico">?</span><span class="mc-label">HOW TO<br>PLAY</span></button>
+      <button class="menu-card blue" data-action="open-rooms"><span class="mc-art" data-art="11"></span><span class="mc-label">BETTING<br>ROOMS</span></button>
+      <button class="menu-card teal" data-action="open-collection"><span class="mc-art" data-art="0"></span><span class="mc-label">COLLECTION</span><span class="badge-dot hidden" id="collectionBadge">0</span></button>
+      <button class="menu-card orange" data-action="open-shop"><span class="mc-art" data-art="10"></span><span class="mc-label">REPAIR &amp;<br>SHOP</span></button>
+      <button class="menu-card purple" data-action="open-howto"><span class="mc-art" data-art="7"></span><span class="mc-label">HOW TO<br>PLAY</span></button>
     </div>
+    <div class="name-plate plate-mia"><b>MIA</b><small>Your Rival</small><span class="stars">★★★</span></div>
+    <div class="name-plate plate-rook"><b>CAPTAIN ROOK</b><small>Harbor Veteran</small><span class="stars">★★★★</span></div>
   </section>
 
   <section class="screen" id="screen-profile">
-    <div class="screen-title">YOUR <span class="gold">PROFILE</span></div>
+    <div class="plaque screen-plaque"><span class="plaque-anchor">⚓</span><div class="sp-lines"><span class="t-white">YOUR</span> <span class="t-gold">PROFILE</span></div></div>
     <div class="panel profile-panel">
-      <div class="profile-top">
-        <span class="avatar lg" id="profileAvatar"></span>
-        <div>
-          <div class="profile-name-row">
-            <input id="profileNameInput" maxlength="16" value="Captain" aria-label="Your name">
-            <button class="btn gold small" data-action="save-name">SAVE NAME</button>
-          </div>
+      <div class="profile-top"><span class="avatar lg" id="profileAvatar"></span>
+        <div class="profile-main">
+          <div class="profile-name-row"><input id="profileNameInput" maxlength="16" value="Captain" aria-label="Your name">
+          <button class="btn gold small" data-action="save-name">SAVE NAME</button></div>
           <div class="profile-stats" id="profileStats"></div>
-        </div>
-      </div>
-      <div class="avatar-picker">
-        <h4>CHOOSE YOUR AVATAR — CHARACTER</h4>
-        <div class="avatar-row" id="charAvatarRow"></div>
-        <h4 style="margin-top:14px">OR PICK AN EMOJI</h4>
-        <div class="avatar-row" id="emojiAvatarRow"></div>
-      </div>
+        </div></div>
+      <div class="avatar-picker"><h4>CHOOSE YOUR AVATAR — CHARACTER</h4><div class="avatar-row" id="charAvatarRow"></div>
+        <h4>OR PICK AN EMOJI</h4><div class="avatar-row" id="emojiAvatarRow"></div></div>
       <div class="badge-row" id="badgeRow"></div>
     </div>
-    <button class="btn wood back-btn" data-action="go-home">◀ HOME</button>
+    <button class="btn blue back-btn" data-action="go-home"><span class="back-arrow">◀</span> HOME</button>
   </section>
 
   <section class="screen" id="screen-rooms">
-    <div class="screen-title">BETTING <span class="gold">ROOMS</span></div>
-    <div class="screen-sub">Pay the entry fee, pick a crate, outbid the rivals. Bigger room, bigger loot, bigger risk.</div>
+    <div class="plaque screen-plaque"><span class="plaque-anchor">⚓</span>
+      <div class="sp-lines stacked"><span class="t-white">BETTING</span><span class="t-gold">ROOMS</span></div></div>
+    <div class="screen-ribbon">CHOOSE YOUR TABLE · WIN BIGGER CRATES</div>
     <div class="room-grid" id="roomGrid"></div>
-    <button class="btn wood back-btn" data-action="go-home">◀ HOME</button>
+    <div class="bottom-actions rooms-bottom">
+      <button class="btn teal wide" data-action="open-collection">▣ COLLECTION</button>
+      <button class="btn blue wide" data-action="open-shop">SHOP</button>
+      <button class="btn orange wide" data-action="go-home"><span class="back-arrow">◀</span> BACK</button>
+    </div>
   </section>
 
   <section class="screen" id="screen-choose">
-    <div class="screen-title" id="chooseTitle">PICK YOUR <span class="gold">CRATE</span></div>
+    <div class="plaque screen-plaque center-plaque"><span class="plaque-anchor">⚓</span><div class="sp-lines" id="chooseTitle">PICK YOUR <span class="t-gold">CRATE</span></div></div>
     <div class="screen-sub" id="chooseSub">Three crates on the dock. Trust the hints — or trust your gut.</div>
     <div class="crate-row" id="crateRow"></div>
-    <button class="btn wood back-btn" data-action="quit-round">◀ LEAVE</button>
+    <button class="btn orange back-btn" data-action="quit-round"><span class="back-arrow">◀</span> LEAVE</button>
   </section>
 
   <section class="screen" id="screen-inspect">
-    <div class="screen-title" id="inspectTitle">INSPECT THE <span class="gold">CRATE</span></div>
-    <div class="timer-pill"><small>TIME</small><span id="inspectTimer">0:25</span></div>
-    <div class="inspect-wrap">
-      <div class="inspect-crate" id="inspectCrate">
-        <div id="inspectCrateArt"></div>
-        <div class="faint-layer" id="faintLayer"></div>
-        <div class="dark-layer" id="darkLayer"></div>
-      </div>
-      <div class="clue-row" id="clueRow"></div>
-    </div>
-    <div class="hint-bubble hidden" id="inspectHint"></div>
-    <div class="inspect-actions">
-      <button class="btn gold" data-action="start-betting">START BIDDING ▶</button>
-    </div>
+    <div class="plaque screen-plaque"><span class="plaque-anchor">⚓</span>
+      <div class="sp-lines stacked" id="inspectTitle"><span class="t-white">INSPECT</span><span class="t-gold">THE CRATE</span></div></div>
+    <div class="timer-pill"><span class="clock-ico">◷</span><span id="inspectTimer">0:25</span><span class="timer-ribbon">TIME LEFT</span></div>
+    <div class="clue-col" id="clueRow"></div>
+    <div class="inspect-crate" id="inspectCrate"><div id="inspectCrateArt"></div>
+      <div class="faint-layer" id="faintLayer"></div><div class="dark-layer" id="darkLayer"></div></div>
+    <div class="hint-bubble" id="inspectHint">☝ Move the light<br>to peek inside</div>
+    <button class="btn green start-bidding" data-action="start-betting">START BIDDING <span class="chev">»</span></button>
   </section>
 
   <section class="screen" id="screen-betting">
-    <div class="panel bid-head">
-      <div class="bh-label" id="bidRoomLabel">CURRENT BID</div>
-      <div class="bh-amount" id="currentBid">0</div>
+    <div class="plaque screen-plaque bet-plaque"><span class="plaque-anchor">⚓</span>
+      <div class="sp-lines stacked" id="bidRoomLabel"><span class="t-white">CARGO YARD</span><span class="t-gold">BLIND CRATE</span></div></div>
+    <div class="bid-head"><div class="bh-label">CURRENT BID</div>
+      <div class="bh-row"><span class="coin-ico lg">★</span><span class="bh-amount" id="currentBid">0</span></div>
       <div class="bh-leader" id="bidLeader"></div>
-    </div>
-    <div class="going-bar">
-      <div class="going-track"><div class="going-fill" id="goingFill"></div></div>
-      <div class="going-text" id="goingText"></div>
-    </div>
+      <div class="going-bar"><span class="clock-ico sm">◷</span>
+        <div class="going-track"><div class="going-fill" id="goingFill"></div></div>
+        <span class="going-time" id="goingTime">0:07</span></div></div>
+    <div class="level-badge" id="betLevelBadge">LEVEL<b>5</b><span>★</span></div>
     <div class="bet-crate" id="betCrate"></div>
-    <div class="rival-row">
-      <div class="rival-side" id="rivalLeft"></div>
-      <div class="rival-side" id="rivalRight"></div>
-    </div>
+    <div class="going-text" id="goingText"></div>
+    <div class="rival-side left" id="rivalLeft"></div>
+    <div class="rival-side right" id="rivalRight"></div>
     <div class="bid-log" id="bidLog"></div>
     <div class="radar-note hidden" id="radarNote"></div>
-    <div class="hint-bubble hidden" id="betHint" style="bottom:118px"></div>
+    <div class="hint-bubble hidden" id="betHint"></div>
     <div class="bid-controls" id="bidControls"></div>
+    <div class="bet-footline">⚓ LIVE BETTING · RAISE BEFORE TIME RUNS OUT! ⚓</div>
   </section>
 
   <section class="screen" id="screen-reveal">
-    <div class="screen-title" id="revealTitle">CRATE <span class="gold">REVEALED!</span></div>
-    <div class="screen-sub" id="revealSub">Collect it for your shelf, or sell it right now.</div>
-    <div class="reveal-row" id="revealRow"></div>
+    <div class="confetti" id="confetti"></div>
+    <div class="lot-sign">⚓ LOT #7<small>CRATE REVEAL</small></div>
+    <div class="plaque screen-plaque center-plaque reveal-plaque"><span class="plaque-anchor">⚓</span>
+      <div class="sp-lines stacked" id="revealTitle"><span class="t-white">YOU WON THE</span><span class="t-gold">CRATE!</span></div></div>
     <div class="reveal-summary" id="revealSummary"></div>
-    <div class="bottom-actions">
-      <button class="btn teal" data-action="collect-all">COLLECT ALL</button>
-      <button class="btn gold" data-action="sell-all">SELL ALL</button>
-      <button class="btn green" id="toResultsBtn" data-action="to-results" disabled>RESULTS ▶</button>
+    <div class="screen-sub hidden" id="revealSub"></div>
+    <div class="reveal-row" id="revealRow"></div>
+    <div class="bottom-actions reveal-bottom">
+      <button class="btn blue wide" data-action="collect-all">▣ COLLECT ALL<small>ADD TO COLLECTION</small></button>
+      <button class="btn green wide" data-action="sell-all" id="sellAllBtn">★ SELL ALL<small>EARN COINS</small></button>
+      <button class="btn orange wide" id="toResultsBtn" data-action="to-results" disabled>NEXT CRATE ▶<small>KEEP HUNTING</small></button>
     </div>
   </section>
 
   <section class="screen" id="screen-results">
-    <div class="panel results-panel">
-      <h2 id="resultTitle">YOU WIN!</h2>
+    <div class="plaque screen-plaque center-plaque"><span class="plaque-anchor">⚓</span><div class="sp-lines" id="resultTitle">YOU <span class="t-gold">WIN!</span></div></div>
+    <div class="panel results-panel"><div class="r-profit-label">YOUR PROFIT</div>
       <div class="r-profit pos" id="resultProfit">+0</div>
-      <div class="result-lines" id="resultLines"></div>
-      <div class="result-xp" id="resultXp"></div>
-    </div>
+      <div class="result-lines" id="resultLines"></div><div class="result-xp" id="resultXp"></div></div>
     <div class="bottom-actions">
-      <button class="btn wood" data-action="go-home">HOME</button>
-      <button class="btn blue" data-action="open-rooms">CHANGE ROOM</button>
-      <button class="btn green big pulse" id="nextCrateBtn" data-action="next-crate" style="font-size:27px;padding:15px 40px">NEXT CRATE ▶</button>
+      <button class="btn orange wide" data-action="go-home"><span class="back-arrow">◀</span> HOME</button>
+      <button class="btn blue wide" data-action="open-rooms">CHANGE ROOM</button>
+      <button class="btn green wide pulse" id="nextCrateBtn" data-action="next-crate">NEXT CRATE ▶</button>
     </div>
   </section>
 
   <section class="screen" id="screen-collection">
-    <div class="screen-title">MY <span class="gold">COLLECTION</span></div>
-    <div class="panel side-panel">
-      <div class="filter-row" id="collectionFilters"></div>
-      <div class="scroll-grid" id="collectionGrid"></div>
-      <div class="set-strip" id="setStrip"></div>
-    </div>
-    <button class="btn wood back-btn" data-action="go-home">◀ HOME</button>
+    <div class="plaque screen-plaque"><span class="plaque-anchor">⚓</span><div class="sp-lines"><span class="t-white">MY</span> <span class="t-gold">COLLECTION</span></div></div>
+    <div class="collection-count" id="collectionCount"></div>
+    <div class="filter-row" id="collectionFilters"></div>
+    <div class="scroll-grid" id="collectionGrid"></div>
+    <div class="set-strip" id="setStrip"></div>
+    <div class="collection-foot"><div class="total-panel" id="collectionTotal"></div>
+      <button class="btn orange wide" data-action="collection-sell-all">★ SELL ALL</button>
+      <button class="btn blue wide" data-action="go-home"><span class="back-arrow">◀</span> BACK</button></div>
   </section>
 
   <section class="screen" id="screen-shop">
-    <div class="screen-title">REPAIR <span class="gold">&amp; SHOP</span></div>
-    <div class="panel side-panel">
-      <div class="shop-cols">
-        <div class="shop-col"><h3>⚒ REPAIR BENCH</h3><div class="shop-list" id="repairList"></div></div>
-        <div class="shop-col"><h3>▲ UPGRADES</h3><div class="shop-list" id="upgradeList"></div></div>
-      </div>
+    <div class="plaque screen-plaque"><span class="plaque-anchor">⚓</span><div class="sp-lines"><span class="t-white">REPAIR</span> <span class="t-gold">&amp; SHOP</span></div></div>
+    <div class="shop-cols">
+      <div class="panel shop-panel"><div class="panel-ribbon">⚒ REPAIR WORKSHOP</div><div class="shop-list" id="repairList"></div></div>
+      <div class="panel shop-panel"><div class="panel-ribbon">⚙ UPGRADES</div><div class="shop-list" id="upgradeList"></div></div>
     </div>
-    <button class="btn wood back-btn" data-action="go-home">◀ HOME</button>
+    <button class="btn blue back-btn" data-action="go-home"><span class="back-arrow">◀</span> BACK</button>
   </section>
 
   <section class="screen" id="screen-repair">
-    <div class="screen-title">REPAIR <span class="gold">TIME!</span></div>
+    <div class="plaque screen-plaque"><span class="plaque-anchor">⚓</span><div class="sp-lines"><span class="t-white">REPAIR</span> <span class="t-gold">WORKSHOP</span></div></div>
     <div class="panel repair-stage" id="repairStage"></div>
-    <div class="bottom-actions">
-      <button class="btn wood" data-action="cancel-repair">◀ BACK</button>
-      <button class="btn green big" id="repairHitBtn" data-action="repair-hit" style="font-size:30px;padding:14px 52px">REPAIR!</button>
+    <div class="bottom-actions repair-bottom">
+      <button class="btn blue wide" data-action="cancel-repair"><span class="back-arrow">◀</span> BACK</button>
+      <button class="btn orange wide repair-hit" id="repairHitBtn" data-action="repair-hit">⚒ REPAIR!</button>
     </div>
   </section>
 
   <section class="screen" id="screen-howto">
-    <div class="screen-title">HOW TO <span class="gold">PLAY</span></div>
-    <div class="panel howto-panel">
-      <div class="howto-steps">
-        <div class="howto-step"><span class="n">1</span><div><h4>Pick a room</h4><p>Pay the entry fee. Bigger rooms hide bigger treasure — and stronger rivals.</p></div></div>
-        <div class="howto-step"><span class="n">2</span><div><h4>Choose a crate</h4><p>Three crates, three hints. Size, seal and markings tell a story.</p></div></div>
-        <div class="howto-step"><span class="n">3</span><div><h4>Inspect with light</h4><p>Move your flashlight. Items glow faintly through the wood — never fully clear. Find 3 clues.</p></div></div>
-        <div class="howto-step"><span class="n">4</span><div><h4>Outbid the rivals</h4><p>Mia rushes, Rex bluffs, Tom is stingy, Zara hunts treasure. Going once… going twice… SOLD!</p></div></div>
-        <div class="howto-step"><span class="n">5</span><div><h4>Collect or sell</h4><p>Keep treasures for your collection and set bonuses, or sell now for coins. Watch out for fakes!</p></div></div>
-        <div class="howto-step"><span class="n">6</span><div><h4>Repair &amp; upgrade</h4><p>Fix damaged loot to raise its value. Buy a better flashlight, extra clues and rival radar.</p></div></div>
-      </div>
-    </div>
-    <button class="btn green back-btn" data-action="go-home" style="left:auto;right:18px">GOT IT ▶</button>
+    <div class="plaque screen-plaque"><span class="plaque-anchor">⚓</span><div class="sp-lines"><span class="t-white">HOW TO</span> <span class="t-gold">PLAY</span></div></div>
+    <div class="panel howto-panel"><div class="howto-steps">
+      <div class="howto-step"><span class="n">1</span><div><h4>Pick a room</h4><p>Pay the entry fee. Bigger rooms hide bigger treasure — and stronger rivals.</p></div></div>
+      <div class="howto-step"><span class="n">2</span><div><h4>Choose a crate</h4><p>Three crates, three hints. Size, seal and markings tell a story.</p></div></div>
+      <div class="howto-step"><span class="n">3</span><div><h4>Inspect with light</h4><p>Move your flashlight. Items glow faintly through the wood — never fully clear. Find the clues.</p></div></div>
+      <div class="howto-step"><span class="n">4</span><div><h4>Outbid the rivals</h4><p>Mia rushes, Rex bluffs, Tom is stingy, Zara hunts treasure. Going once… going twice… SOLD!</p></div></div>
+      <div class="howto-step"><span class="n">5</span><div><h4>Collect or sell</h4><p>Keep treasures for your collection and set bonuses, or sell now for coins. Watch out for fakes!</p></div></div>
+      <div class="howto-step"><span class="n">6</span><div><h4>Repair &amp; upgrade</h4><p>Fix damaged loot to raise its value. Buy a better flashlight, extra clues and rival radar.</p></div></div>
+    </div></div>
+    <button class="btn green back-btn right" data-action="go-home">GOT IT ▶</button>
   </section>
 
   <div id="toast"></div>
@@ -193,5 +181,4 @@
 </div>
 <script src="assets.js"></script>
 <script src="game.js"></script>
-</body>
-</html>
+</body></html>
