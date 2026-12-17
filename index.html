@@ -9,16 +9,18 @@
 <div class="bg" id="bgLayer"></div>
 <div id="stage" data-screen="home">
   <div id="topbar">
-    <button class="profile-chip" data-action="open-profile" title="Your profile">
-      <span class="avatar" id="topAvatar"></span>
-      <span class="profile-meta"><span class="plevel" id="topLevel">LEVEL 1</span>
-      <span class="xpbar"><i id="topXpFill"></i></span>
-      <span class="xptext">XP <b id="topXpText">0 / 400</b> · <span id="topName">Captain</span></span></span>
-    </button>
-    <div class="top-right">
+    <div class="top-left">
+      <div class="lvl-pill"><span class="lvl-shield"><span data-fa="anchor"></span></span><span class="lvl-meta"><span class="plevel" id="topLevel">LVL 1</span><span class="xpbar"><i id="topXpFill"></i></span></span></div>
       <div class="coin-pill"><span class="coin-ico"><span data-fa="coins"></span></span><span id="coinBalance">5,000</span><button class="coin-plus" data-action="coin-plus" title="Get more coins">+</button></div>
+      <div class="coin-pill gem-pill"><span class="gem-ico"><span data-fa="gem"></span></span><span id="gemBalance">0</span><button class="coin-plus" data-action="coin-plus" title="Gems">+</button></div>
+    </div>
+    <div class="top-right">
+      <button class="profile-chip" data-action="open-profile" title="Your profile">
+        <span class="avatar" id="topAvatar"></span>
+        <span class="profile-meta"><span id="topName">Captain</span><span class="xptext">XP <b id="topXpText">0 / 400</b></span></span>
+        <span data-fa="caret-down"></span>
+      </button>
       <button class="icon-btn" id="soundBtn" data-action="toggle-sound" title="Sound on/off"><span data-fa="volume-high" data-fa-cls="top-fa"></span></button>
-      <button class="icon-btn" data-action="open-howto" title="How to play"><span data-fa="circle-question" data-fa-cls="top-fa"></span></button>
     </div>
   </div>
 
